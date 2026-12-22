@@ -33,6 +33,7 @@ kotlin {
         commonTest {
             dependencies {
                 implementation(project(":test-fakes"))
+                implementation(libs.kotlin.serialization)
                 implementation(libs.kotlinx.coroutines.test)
                 implementation(libs.ktor.client.mock)
             }
