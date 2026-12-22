@@ -93,9 +93,7 @@ internal class B3Propagator private constructor(
         if (!spanContext.isValid) {
             return null
         }
-        return SpanContext.storeInContext(context, spanContext).let {
-            if (debug) { it.withB3Debug() } else { it }
-        }
+        return SpanContext.storeInContext(context, spanContext).withB3Debug(debug)
     }
 
     private fun <T> extractMulti(context: Context, carrier: T, getter: TextMapGetter<T>): Context? {
@@ -108,9 +106,7 @@ internal class B3Propagator private constructor(
         if (!spanContext.isValid) {
             return null
         }
-        return SpanContext.storeInContext(context, spanContext).let {
-            if (debug) { it.withB3Debug() } else { it }
-        }
+        return SpanContext.storeInContext(context, spanContext).withB3Debug(debug)
     }
 
     private fun buildContext(
@@ -136,7 +132,7 @@ internal class B3Propagator private constructor(
     private fun isSampledValue(value: String?): Boolean =
         value == "1" || value?.lowercase() == "true"
 
-    private fun Context.withB3Debug(): Context = set(DEBUG_CONTEXT_KEY, true)
+    private fun Context.withB3Debug(debug: Boolean): Context = set(DEBUG_CONTEXT_KEY, debug)
     private fun Context.isB3Debug(): Boolean = get(DEBUG_CONTEXT_KEY) == true
 
     companion object {

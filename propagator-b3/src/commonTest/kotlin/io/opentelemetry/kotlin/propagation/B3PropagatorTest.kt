@@ -335,6 +335,41 @@ internal class B3PropagatorTest {
     }
 
     @Test
+    fun `extract single clears debug flag from previous context`() {
+        val debugCtx = debugContext()
+        assertTrue(debugCtx.isB3Debug())
+
+        val cleaned = singlePropagator.extract(
+            debugCtx,
+            mapOf("b3" to "$traceId-$spanId-0"),
+            FakeTextMapGetter,
+        )
+        assertFalse(cleaned.isB3Debug())
+
+        val carrier = mutableMapOf<String, String>()
+        singlePropagator.inject(cleaned, carrier, FakeTextMapSetter)
+        assertEquals("$traceId-$spanId-0", carrier["b3"])
+    }
+
+    @Test
+    fun `extract multi clears debug flag from previous context`() {
+        val debugCtx = debugContext()
+        assertTrue(debugCtx.isB3Debug())
+
+        val cleaned = multiPropagator.extract(
+            debugCtx,
+            mapOf("X-B3-TraceId" to traceId, "X-B3-SpanId" to spanId, "X-B3-Sampled" to "0"),
+            FakeTextMapGetter,
+        )
+        assertFalse(cleaned.isB3Debug())
+
+        val carrier = mutableMapOf<String, String>()
+        multiPropagator.inject(cleaned, carrier, FakeTextMapSetter)
+        assertEquals("0", carrier["X-B3-Sampled"])
+        assertNull(carrier["X-B3-Flags"])
+    }
+
+    @Test
     fun `debug flag survives single inject then extract`() {
         val inCtx = debugContext()
         val carrier = mutableMapOf<String, String>()

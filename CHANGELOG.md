@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The B3 propagator now clears the debug marker on extract when the new headers do not
+  have the debug flag. A debug request no longer leaks its flag into a later
+  non-debug request extracted into the same context.
+  ([#1958](https://github.com/open-telemetry/opentelemetry-kotlin/issues/1958))
 - `ReadWriteSpan.spanContext` is now read-only. Span processors can no longer replace a span's
   context or change its sampling decision. The context remains the same throughout the span's
   lifetime and after it ends. `ReadWriteLogRecord.spanContext` remains writable.
